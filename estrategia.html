@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qual é a estratégia? | Campo Wi-Fi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+<style>
+/* VOICE: sala de aula técnica, clara e direta, como um quadro de projeto comentado.
+   IDEA: a maquete 3D do ambiente que o técnico monta antes de instalar, com o mapa de calor pintado no piso.
+   PICTURE: cada cenário em 3D, com APs, ondas, aparelhos ligados por cor de SSID e o sinal sobre o piso.
+   COLOUR and TYPE: azul-marinho IFRN dominante, verde IFRN de apoio, laranja de alerta; Lato, a letra dos slides do curso.
+   LAYOUT: abas A, B, C e Antes/Estratégia no topo; cena grande; ficha da resposta ao lado (embaixo no celular). */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1824);--panel:light-dark(#f3f6f9,#15222f);--ink:light-dark(#12263f,#e6edf5);--text:light-dark(#1f2933,#d5dee8);--muted:light-dark(#5b6770,#93a1af);--line:light-dark(#d5dce3,#2a3a4a);
+--navy:light-dark(#12263f,#2d4a6e);--green:light-dark(#2e8b3d,#3fa552);--orange:light-dark(#d9711a,#e8873a);--blue:light-dark(#2b6cb0,#4a8bd6);--red:light-dark(#c0392b,#e5484d);--on:#ffffff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Lato,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 40px;display:grid;gap:20px}
+.back{display:inline-block;margin-bottom:10px;font-weight:700;font-size:14px;color:var(--blue);text-decoration:none}.back:hover{text-decoration:underline}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;color:var(--ink);margin:0;font-weight:900;text-wrap:balance}
+.lead{color:var(--muted);margin:6px 0 0;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.tabs,.seg{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button,.seg button{font:700 15px Lato,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tabs button b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--navy);color:var(--on);margin-right:8px;font-size:13px}
+.tabs button[aria-selected=true]{border-color:var(--navy);background:var(--navy);color:var(--on)}
+.tabs button[aria-selected=true] b{background:var(--orange)}
+.seg{background:var(--panel);padding:4px;border-radius:12px}
+.seg button{border:0;background:transparent}
+.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 4px rgb(0 0 0/.15)}
+.seg button[data-m=antes][aria-pressed=true]{color:var(--red)}
+.seg button[data-m=depois][aria-pressed=true]{color:var(--green)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:start}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.stage canvas{display:block;width:100%;height:clamp(340px,46vw,600px);cursor:grab;touch-action:pan-y}
+.tags{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);white-space:nowrap;font:700 12px Lato,sans-serif;padding:3px 9px;border-radius:999px;background:var(--bg);color:var(--ink);border:2px solid var(--c,var(--navy));box-shadow:0 2px 8px rgb(0 0 0/.15)}
+.tag.room{border:0;background:transparent;box-shadow:none;color:var(--muted);font-weight:700;transform:translate(-50%,-50%)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);background:var(--bg)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.card{background:var(--panel);border-radius:14px;padding:20px;display:grid;gap:14px}
+.card h2{margin:0;font-size:22px;line-height:1.2;color:var(--ink)}
+.prob{border-left:0;background:var(--bg);border-radius:10px;padding:12px 14px;font-size:15px}
+.prob strong{color:var(--red)}
+.qa{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.qa li{background:var(--bg);border-radius:10px;padding:10px 14px}
+.qa .q{font-size:13px;color:var(--muted);font-weight:700}
+.qa .a{font-size:15px;color:var(--text)}
+.ssid{display:inline-block;font-weight:700;font-size:12.5px;color:var(--on);border-radius:6px;padding:1px 7px;margin:2px 4px 2px 0}
+.qz{background:var(--bg);border-radius:10px;padding:12px 14px;display:grid;gap:8px}
+.score{margin:0;font-weight:700;color:var(--green);font-size:14px}
+.qq{font-weight:700;color:var(--ink);font-size:15px}
+.ops{display:grid;gap:6px}
+.ops button{font:15px Lato,sans-serif;text-align:left;min-height:44px;padding:8px 12px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer}
+.ops button:hover:not(:disabled){border-color:var(--blue)}
+.ops button.right{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,var(--bg))}
+.ops button.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+.ops button:disabled{cursor:default}
+.why{margin:0;font-size:14px}.why .ok{color:var(--green)}.why .no{color:var(--red)}
+.foot{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.fallback{padding:40px 20px;text-align:center;color:var(--muted)}
+@media(max-width:900px){.main{grid-template-columns:1fr}}
+@media(max-width:1100px){.tabs button{flex:1 1 auto}}
+@media(max-width:600px){.tag{font-size:10.5px;padding:2px 6px}.tag.room{display:none}.tabs button{flex:1 1 100%}.seg{width:100%}.seg button{flex:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="./">← Voltar ao Campo Wi-Fi</a>
+    <h1>Atividade: qual é a estratégia?</h1>
+    <p class="lead">Planejamento por tipo de ambiente (livro, Cap. 6). Escolha o cenário, responda às perguntas em <b>Antes</b> e confira a resposta em <b>Estratégia</b>. Arraste a cena para girar.</p>
+  </header>
+  <div class="bar">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="seg" id="seg">
+      <button type="button" data-m="antes" aria-pressed="false">Antes</button>
+      <button type="button" data-m="depois" aria-pressed="true">Estratégia</button>
+    </div>
+  </div>
+  <div class="main">
+    <section class="stage" aria-label="Cena 3D do cenário">
+      <canvas id="c3d"></canvas>
+      <div class="tags" id="tags"></div>
+      <div class="legend" id="legend">
+        <span><i style="background:#1e8e3e"></i>Melhor que −60 dBm</span>
+        <span><i style="background:#8bc34a"></i>−60 a −67</span>
+        <span><i style="background:#f2b705"></i>−67 a −72</span>
+        <span><i style="background:#e8772e"></i>−72 a −78</span>
+        <span><i style="background:#c0392b"></i>Pior que −78 dBm</span>
+      </div>
+    </section>
+    <aside class="card" id="card" aria-live="polite"></aside>
+  </div>
+  <p class="foot">Mapa de calor estimado pelo modelo Log-Distance com perdas por parede e laje, só para ilustrar a discussão. No projeto real, confirme com site survey. Material complementar ao livro <b>Diagnóstico e Planejamento de Redes Wi-Fi</b>, de Rodrigo Ronner Tertulino da Silva (IFRN Campus Mossoró).</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const SC = {
+  A: {
+    tab: 'Clínica odontológica', W: 12, D: 10, n: 3.0, slab: 20,
+    floors: [{ y: 0, walls: [[0,0,12,0,8],[0,0,0,10,8],[12,0,12,10,8],[0,10,5,10,8],[7,10,12,10,8],
+      [0,6,1.4,6,4],[2.4,6,4,6,4],[4,6,5.4,6,4],[6.4,6,8,6,4],[8,6,12,6,40,1],[4,0,4,6,4],[8,0,8,6,40,1]],
+      rooms: [['Consultório 1',2,3],['Consultório 2',6,3],['Raio X (blindada)',10,3],['Recepção',6,8.2]] }],
+    antes: {
+      title: 'Uma rede só para tudo', problem: 'O roteador da operadora fica num canto da recepção e tem **uma única rede** para pacientes, computadores com prontuário e TV. O celular de qualquer paciente fica na mesma rede dos dados de saúde, o que fere a LGPD.',
+      ssids: { 'CLINICA (rede única)': '#8a5a9e' },
+      aps: [{ x: 0.8, z: 9.3, f: 0, h: 1.0, kind: 'router', p: 20, L0: 40, label: 'Roteador da operadora' }],
+      dev: [['pc',2,1.2,0,'CLINICA (rede única)','Prontuário'],['pc',6,1.2,0,'CLINICA (rede única)'],['pc',9.5,8.8,0,'CLINICA (rede única)','Recepção'],['tv',3,9.85,0,'CLINICA (rede única)','TV'],['phone',6,8.2,0,'CLINICA (rede única)','Pacientes'],['phone',7.6,9.1,0,'CLINICA (rede única)'],['phone',10.5,7.4,0,'CLINICA (rede única)']]
+    },
+    depois: {
+      title: 'Segurança e segregação mandam',
+      ssids: { 'OPERAÇÃO': '#2b6cb0', 'PACIENTES': '#2e8b3d', 'IOT': '#d9711a' },
+      aps: [{ x: 6, z: 5.4, f: 0, h: 2.8, kind: 'ap', p: 20, L0: 46, label: 'AP corporativo no teto, centro' }],
+      dev: [['pc',2,1.2,0,'OPERAÇÃO','Prontuário'],['pc',6,1.2,0,'OPERAÇÃO'],['pc',9.5,8.8,0,'OPERAÇÃO','Recepção'],['tv',3,9.85,0,'IOT','TV'],['phone',6,8.2,0,'PACIENTES','Pacientes'],['phone',7.6,9.1,0,'PACIENTES'],['phone',10.5,7.4,0,'PACIENTES']],
+      qa: [['Qual critério manda?', '**Segurança e segregação**, por causa da LGPD. A cobertura de 120 m² é simples.'],
+           ['Quantos APs?', '**1 AP corporativo** de entrada, no centro da clínica.'],
+           ['Quais SSIDs?', 'SSIDS'],
+           ['Onde instalar?', 'No **teto, no centro**, perto do corredor. A sala de raio X é blindada e **não precisa** de cobertura interna.']],
+      ssidNote: { 'OPERAÇÃO': 'prontuário e agenda, WPA2/WPA3, VLAN própria', 'PACIENTES': 'isolamento entre clientes', 'IOT': 'TV e equipamentos' }
+    }
+  },
+  B: {
+    tab: 'Sobrado com home office', W: 10, D: 9, n: 3.3, slab: 20,
+    floors: [
+      { y: 0, walls: [[0,0,10,0,8],[0,0,0,9,8],[10,0,10,9,8],[0,9,10,9,8],[4,5,4,9,8],[1,5,4,5,8],[4,4,6,4,8],[7.2,4,10,4,8]],
+        rooms: [['Garagem',2,7.2],['Sala',7,6.6],['Cozinha',5,2]], name: 'Térreo' },
+      { y: 4.2, walls: [[0,0,10,0,8],[0,0,0,9,8],[10,0,10,9,8],[0,9,10,9,8],[5,0,5,3,8],[5,4,5,9,8],[0,4.5,2,4.5,8],[3,4.5,5,4.5,8],[5,4.5,7,4.5,8],[8,4.5,10,4.5,8]],
+        rooms: [['Escritório',7.5,2.4],['Quarto 1',2.5,2.4],['Quarto 2',2.5,6.8],['Suíte',7.5,6.8]], name: '2º andar' }],
+    antes: {
+      title: 'Roteador na garagem', problem: 'O roteador da operadora fica na **garagem**, numa ponta da casa, e a **laje de concreto** tira cerca de 20 dB. O escritório do 2º andar, com vídeo o dia todo, fica com **sinal fraco**.',
+      ssids: { 'CASA': '#8a5a9e' },
+      aps: [{ x: 0.8, z: 8.3, f: 0, h: 1.0, kind: 'router', p: 20, L0: 46, label: 'Roteador na garagem' }],
+      dev: [['laptop',7.6,1.6,1,'CASA','Home office (vídeo)'],['phone',2.5,6.5,1,'CASA'],['tv',9.85,6.6,0,'CASA','TV'],['phone',5.5,2.2,0,'CASA']]
+    },
+    depois: {
+      title: 'Cobertura manda: Mesh, um nó por andar',
+      ssids: { 'CASA': '#2e8b3d' },
+      aps: [{ x: 5, z: 4.8, f: 0, h: 1.0, kind: 'mesh', p: 20, L0: 46, label: 'Nó 1: centro do térreo' },
+            { x: 6.2, z: 3.6, f: 1, h: 1.0, kind: 'mesh', p: 20, L0: 46, label: 'Nó 2: 2º andar' }],
+      backhaul: true, cable: [[0.8, 8.3], [0.8, 4.8], [5, 4.8]],
+      dev: [['laptop',7.6,1.6,1,'CASA','Home office (vídeo)'],['phone',2.5,6.5,1,'CASA'],['tv',9.85,6.6,0,'CASA','TV'],['phone',5.5,2.2,0,'CASA']],
+      qa: [['Qual critério manda?', '**Cobertura**, por causa da laje de concreto entre os andares.'],
+           ['Quantos APs?', '**Mesh com 2 nós**, um por andar, já que não há cabo entre os andares.'],
+           ['Quais SSIDs?', 'SSIDS'],
+           ['Onde instalar?', '**Nó 1 no centro do térreo**, levado da garagem com um cabo; **nó 2 no 2º andar**, perto do escritório. Meta: escritório **melhor que −60 dBm**.']],
+      ssidNote: { 'CASA': 'uma rede só, com o mesmo nome nos dois nós' }
+    }
+  },
+  C: {
+    tab: 'Sala de treinamento', W: 10, D: 7, n: 2.8, slab: 20,
+    floors: [{ y: 0, walls: [[0,0,10,0,5],[0,0,0,7,5],[10,0,10,7,5],[0,7,4,7,5],[5,7,10,7,5]], rooms: [] }],
+    neighbors: [[-1.6,1.6],[-1.6,5.4],[11.6,1.8],[11.6,5.2],[2.5,-1.6],[7.5,-1.6]],
+    antes: {
+      title: 'Um roteador para 40 notebooks', problem: '**40 notebooks** em videoconferência num único roteador doméstico de **2,4 GHz**, cercado de **redes vizinhas**. O sinal é cheio, mas tudo fica lento: é a disputa pelo canal.',
+      ssids: { 'TREINAMENTO': '#c0392b' },
+      aps: [{ x: 5, z: 6.4, f: 0, h: 1.0, kind: 'router', p: 20, L0: 40, label: 'Roteador doméstico 2,4 GHz' }],
+      grid: 'TREINAMENTO'
+    },
+    depois: {
+      title: 'Capacidade e interferência mandam',
+      ssids: { 'AP 1, canal 36': '#2b6cb0', 'AP 2, canal 149': '#2e8b3d' },
+      aps: [{ x: 2.5, z: 3.5, f: 0, h: 2.8, kind: 'ap', p: 17, L0: 46, label: 'AP 1: 5 GHz, canal 36' },
+            { x: 7.5, z: 3.5, f: 0, h: 2.8, kind: 'ap', p: 17, L0: 46, label: 'AP 2: 5 GHz, canal 149' }],
+      grid: ['AP 1, canal 36', 'AP 2, canal 149'],
+      qa: [['Qual critério manda?', '**Capacidade e interferência**: 40 clientes em vídeo e muitas redes vizinhas.'],
+           ['Quantos APs?', '**2 APs Wi-Fi 6**, cerca de 20 clientes cada. No mínimo, 1 AP robusto bem configurado.'],
+           ['Quais SSIDs?', 'SSIDS'],
+           ['Onde instalar?', 'No **teto**, a partir do ponto de rede disponível. **5 GHz**, canais de 20 ou 40 MHz escolhidos pelo analisador, **potência reduzida**.']],
+      ssidNote: { 'AP 1, canal 36': 'mesmo SSID corporativo', 'AP 2, canal 149': 'mesmo SSID corporativo' }
+    }
+  },
+  D: {
+    tab: 'Cafeteria com varanda', W: 14, D: 10, n: 3.0, slab: 20,
+    floors: [{ y: 0, walls: [[0,0,14,0,8],[0,0,0,10,8],[14,0,14,3,8],[0,10,10,10,3],[0,3,3,3,8],[4,3,10,3,8],[10,3,14,3,8],[7,0,7,3,8],[10,3,10,6,8],[10,7.5,10,10,8]],
+      rooms: [['Escritório e estoque',3.5,1.5],['Cozinha',10.5,1.5],['Salão',5,6.5],['Varanda externa',12,7]] }],
+    antes: {
+      title: 'Uma rede só e a varanda sem sinal', problem: 'O roteador da operadora fica no **escritório do fundo**. Clientes, caixa e **maquininhas de cartão** usam a **mesma rede**, e a **varanda externa**, cheia nos fins de semana, fica sem sinal.',
+      ssids: { 'CAFE (rede única)': '#8a5a9e' },
+      aps: [{ x: 1.2, z: 1.2, f: 0, h: 1.0, kind: 'router', p: 20, L0: 46, label: 'Roteador no escritório' }],
+      dev: [['pc',2.2,4.3,0,'CAFE (rede única)','Caixa (PDV)'],['phone',3.4,4.1,0,'CAFE (rede única)'],['phone',8,8.6,0,'CAFE (rede única)','Maquininha'],['phone',4,8,0,'CAFE (rede única)','Clientes'],['phone',7,5.2,0,'CAFE (rede única)'],['phone',12,8.6,0,'CAFE (rede única)'],['phone',13,4.6,0,'CAFE (rede única)']]
+    },
+    depois: {
+      title: 'Segregação e cobertura da área externa',
+      ssids: { 'OPERAÇÃO': '#2b6cb0', 'CLIENTES': '#2e8b3d' },
+      aps: [{ x: 5, z: 6.5, f: 0, h: 2.8, kind: 'ap', p: 20, L0: 46, label: 'AP 1: teto do salão' },
+            { x: 12, z: 6.5, f: 0, h: 2.8, kind: 'ap', p: 20, L0: 46, label: 'AP 2: externo, na varanda' }],
+      dev: [['pc',2.2,4.3,0,'OPERAÇÃO','Caixa (PDV)'],['phone',3.4,4.1,0,'OPERAÇÃO'],['phone',8,8.6,0,'OPERAÇÃO','Maquininha'],['phone',4,8,0,'CLIENTES','Clientes'],['phone',7,5.2,0,'CLIENTES'],['phone',12,8.6,0,'CLIENTES'],['phone',13,4.6,0,'CLIENTES']],
+      qa: [['Qual critério manda?', '**Segregação**, porque há pagamentos com cartão, e **cobertura da área externa**.'],
+           ['Quantos APs?', '**2 APs**: um no salão e um próprio para uso externo, na varanda.'],
+           ['Quais SSIDs?', 'SSIDS'],
+           ['Onde instalar?', 'No **teto**: AP 1 no **centro do salão**; AP 2 **junto à varanda**. Os dois **longe da cozinha**, onde metal e micro-ondas atenuam e interferem.']],
+      ssidNote: { 'OPERAÇÃO': 'caixa e maquininhas, WPA2/WPA3, VLAN própria', 'CLIENTES': 'isolamento entre clientes e limite de banda por aparelho' }
+    }
+  },
+  E: {
+    tab: 'Galpão de distribuição', W: 30, D: 16, n: 2.2, slab: 20,
+    floors: [{ y: 0, walls: [[0,0,30,0,10],[0,0,0,16,10],[30,0,30,16,10],[0,16,30,16,10],[0,10,4,10,8],[5,10,6,10,8],[6,10,6,16,8],
+      [9,2.5,29,2.5,12,2],[9,6,29,6,12,2],[9,9.5,29,9.5,12,2],[9,13,29,13,12,2]],
+      rooms: [['Escritório',3,13],['Docas de carga',4,5]] }],
+    antes: {
+      title: 'Um roteador no escritório para o galpão todo', problem: 'Um roteador no **escritório** tenta cobrir 480 m² de **prateleiras metálicas**. Os **coletores de código de barras** perdem a conexão nos corredores do fundo e os pedidos atrasam.',
+      ssids: { 'GALPAO (rede única)': '#8a5a9e' },
+      aps: [{ x: 2, z: 14.5, f: 0, h: 1.0, kind: 'router', p: 20, L0: 40, label: 'Roteador no escritório' }],
+      dev: [['pc',3,12,0,'GALPAO (rede única)','Escritório'],['phone',14,4.25,0,'GALPAO (rede única)','Coletores'],['phone',25,7.75,0,'GALPAO (rede única)'],['phone',19,11.25,0,'GALPAO (rede única)'],['phone',27,14.5,0,'GALPAO (rede única)'],['phone',5,4,0,'GALPAO (rede única)']]
+    },
+    depois: {
+      title: 'Cobertura entre prateleiras e roaming',
+      ssids: { 'COLETORES': '#2b6cb0', 'ESCRITÓRIO': '#2e8b3d' },
+      aps: [{ x: 14, z: 4.25, f: 0, h: 5, kind: 'ap', p: 20, L0: 40, label: 'AP 1', col: '#2b6cb0' }, { x: 25, z: 4.25, f: 0, h: 5, kind: 'ap', p: 20, L0: 40, label: 'AP 2', col: '#2b6cb0' },
+            { x: 14, z: 11.25, f: 0, h: 5, kind: 'ap', p: 20, L0: 40, label: 'AP 3', col: '#2b6cb0' }, { x: 25, z: 11.25, f: 0, h: 5, kind: 'ap', p: 20, L0: 40, label: 'AP 4', col: '#2b6cb0' },
+            { x: 3, z: 13, f: 0, h: 2.8, kind: 'ap', p: 17, L0: 40, label: 'AP do escritório', col: '#2e8b3d' }],
+      dev: [['pc',3,12,0,'ESCRITÓRIO','Escritório'],['phone',14,4.25,0,'COLETORES','Coletores'],['phone',25,7.75,0,'COLETORES'],['phone',19,11.25,0,'COLETORES'],['phone',27,14.5,0,'COLETORES'],['phone',5,4,0,'COLETORES']],
+      qa: [['Qual critério manda?', '**Cobertura** entre prateleiras metálicas e **roaming** dos coletores em movimento.'],
+           ['Quantos APs?', '**4 APs nos corredores** e **1 no escritório**. O número final sai do site survey.'],
+           ['Quais SSIDs?', 'SSIDS'],
+           ['Onde instalar?', 'No **teto, sobre os corredores**, entre as prateleiras, com as células **sobrepostas** para o coletor trocar de AP sem cair.']],
+      ssidNote: { 'COLETORES': 'WPA2/WPA3 e roaming rápido (802.11r/k/v)', 'ESCRITÓRIO': 'computadores administrativos' }
+    }
+  }
+};
+
+const md = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+let cur = 'A', mode = 'depois';
+const tabsEl = document.getElementById('tabs'), seg = document.getElementById('seg'), card = document.getElementById('card');
+tabsEl.innerHTML = Object.entries(SC).map(([k, s]) => `<button type="button" role="tab" data-k="${k}" aria-selected="${k === cur}"><b>${k}</b>${s.tab}</button>`).join('');
+
+const QZ = {
+  A: [['Qual é o principal risco da rede atual da clínica?', ['Falta de cobertura na recepção', 'Pacientes na mesma rede dos dados de saúde', 'Interferência das redes vizinhas'], 1, 'Com uma rede só, o celular de qualquer paciente enxerga os computadores do prontuário. É um problema de segurança e de LGPD, não de cobertura.'],
+      ['Qual configuração resolve esse risco?', ['Aumentar a potência do roteador', 'Esconder o nome da rede (SSID oculto)', 'Separar as redes em SSIDs e VLANs diferentes'], 2, 'Cada grupo em sua rede: operação, pacientes e IoT. SSID oculto não protege, porque o nome continua aparecendo no ar.'],
+      ['Quantos APs atendem bem os 120 m² da clínica?', ['1 AP corporativo no centro', '3 APs, um por sala', 'Um roteador doméstico em cada consultório'], 0, 'Num pavimento só, com 120 m², um AP no centro cobre tudo. APs a mais só aumentariam a interferência entre eles.'],
+      ['A sala de raio X aparece em vermelho no mapa. O que fazer?', ['Instalar um AP dentro da sala', 'Nada: a sala é blindada e não precisa de cobertura interna', 'Aumentar a potência do AP ao máximo'], 1, 'A blindagem de chumbo existe para conter radiação e também bloqueia o Wi-Fi. Como ninguém usa Wi-Fi lá dentro, não há o que corrigir.'],
+      ['Qual recurso impede que o celular de um paciente acesse o de outro paciente?', ['Canal de 40 MHz', 'SSID oculto', 'Isolamento entre clientes'], 2, 'O isolamento entre clientes deixa cada aparelho falar só com a internet, nunca com os outros aparelhos da mesma rede.']],
+  B: [['Por que o escritório do 2º andar fica com sinal fraco?', ['Roteador numa ponta da casa e laje de concreto no caminho', 'Excesso de aparelhos no escritório', 'Falta de senha na rede'], 0, 'A distância desde a garagem e a laje, que tira cerca de 20 dB, derrubam o sinal justamente no escritório.'],
+      ['Sem cabo entre os andares, qual é a melhor solução?', ['Um repetidor ao lado do roteador, na garagem', 'Mesh com um nó por andar', 'Trocar a antena por uma de ganho maior'], 1, 'O Mesh leva a rede ao 2º andar sem cabo. Um repetidor junto ao roteador repete um sinal que já é fraco lá em cima.'],
+      ['Que sinal o escritório deve ter para reuniões em vídeo o dia todo?', ['Em torno de −75 dBm', 'Pior que −80 dBm', 'Melhor que −60 dBm'], 2, 'Para vídeo estável, a meta é melhor que −60 dBm, com folga sobre o mínimo de −67 dBm usado para voz e vídeo.'],
+      ['Onde deve ficar o primeiro nó do Mesh?', ['Na garagem, junto ao modem', 'No centro do térreo, levado com um cabo', 'No canto do 2º andar'], 1, 'No centro, o nó 1 cobre bem o térreo e fica mais perto do nó 2. Na garagem, repetiria o erro do roteador na ponta da casa.'],
+      ['Os nós do Mesh conversam sem cabo. Qual é o custo disso?', ['Usam parte do espectro para o backhaul e perdem um pouco de velocidade', 'Precisam de uma senha diferente em cada andar', 'Só funcionam em 2,4 GHz'], 0, 'O backhaul sem fio ocupa tempo no ar. Por isso o AP cabeado rende mais, quando é possível passar cabo.']],
+  C: [['O sinal na sala é forte. Por que a rede fica lenta?', ['Os notebooks estão longe do roteador', 'As paredes atenuam o sinal', '40 aparelhos disputam o mesmo canal, cercados de redes vizinhas'], 2, 'É a disputa pelo canal (CSMA/CA): com muitos clientes e redes vizinhas em 2,4 GHz, todos esperam a vez de transmitir.'],
+      ['Qual combinação atende melhor a sala?', ['Dois APs Wi-Fi 6 em 5 GHz, canais diferentes e potência reduzida', 'Um roteador mais potente em 2,4 GHz', 'Mesh com três nós espalhados pela sala'], 0, 'Dois APs dividem os 40 clientes, o 5 GHz tem mais canais livres e a potência reduzida evita que um AP atrapalhe o outro.'],
+      ['Por que preferir 5 GHz na sala de treinamento?', ['Alcança mais longe que 2,4 GHz', 'Tem mais canais livres e menos redes vizinhas', 'Dispensa senha'], 1, 'O 5 GHz tem muito mais canais que não se sobrepõem. O alcance é menor, mas numa sala de 70 m² isso não é problema.'],
+      ['Por que reduzir a potência dos dois APs?', ['Para economizar energia', 'Para o sinal atravessar melhor as paredes', 'Para cada AP cobrir só a sua metade e não atrapalhar o outro'], 2, 'Com potência menor, cada notebook se liga ao AP mais próximo e as duas células se sobrepõem menos.'],
+      ['Com 40 notebooks em vídeo, qual largura de canal faz mais sentido em 5 GHz?', ['20 ou 40 MHz, escolhidos pelo analisador', '160 MHz, para ter a maior velocidade', 'Tanto faz'], 0, 'Canais largos se sobrepõem às redes vizinhas. Com muitos clientes, canais mais estreitos e limpos rendem mais no total.']],
+  D: [['Qual é o risco de clientes e maquininhas usarem a mesma rede?', ['A varanda fica sem sinal', 'Clientes ficam na mesma rede dos pagamentos com cartão', 'O Wi-Fi fica mais lento à noite'], 1, 'Pagamentos com cartão exigem uma rede separada. Com uma rede só, qualquer cliente enxerga o caixa e as maquininhas.'],
+      ['Por que a varanda fica sem sinal?', ['Roteador no fundo, com paredes e cozinha no caminho', 'Muitos clientes conectados', 'Falta de senha na rede'], 0, 'Do escritório até a varanda o sinal atravessa várias paredes de alvenaria e a área da cozinha, e ainda percorre toda a distância do salão.'],
+      ['Quantos APs atendem salão e varanda?', ['Um roteador mais potente no escritório', 'Três APs só no salão', 'Dois APs: um no salão e um próprio para área externa'], 2, 'Cada área ganha o seu AP. Na varanda, o AP precisa ser de uso externo, resistente a sol e umidade.'],
+      ['Que recurso usar na rede dos clientes?', ['SSID oculto', 'Isolamento entre clientes e limite de banda por aparelho', 'WPS ligado para facilitar'], 1, 'O isolamento protege um cliente do outro, e o limite de banda impede que um só aparelho ocupe a rede inteira.'],
+      ['Por que instalar os APs longe da cozinha?', ['Para os funcionários não usarem o Wi-Fi', 'Porque o AP precisa ficar perto da porta', 'Metal e micro-ondas atenuam o sinal e interferem no 2,4 GHz'], 2, 'Coifas, geladeiras e bancadas de inox refletem e absorvem o sinal, e o micro-ondas opera perto de 2,45 GHz.']],
+  E: [['Por que os coletores perdem a conexão nos corredores do fundo?', ['Prateleiras metálicas e a distância bloqueiam o sinal', 'Os coletores estão sem bateria', 'O galpão tem poucos aparelhos'], 0, 'O roteador está no escritório, longe, e cada fileira de prateleiras metálicas cheias tira muitos decibéis do caminho.'],
+      ['Onde instalar os APs?', ['Todos juntos no escritório', 'No teto, sobre os corredores entre as prateleiras', 'Em cima das prateleiras, encostados no metal'], 1, 'Sobre os corredores, o sinal desce pelo espaço livre por onde os coletores circulam, sem atravessar as prateleiras.'],
+      ['Por que as células dos APs devem se sobrepor um pouco?', ['Para gastar menos energia', 'Para dobrar a velocidade', 'Para o coletor trocar de AP sem cair'], 2, 'Com uma faixa de sobreposição, o coletor encontra o próximo AP antes de perder o atual: é o roaming.'],
+      ['Que recurso ajuda o coletor a trocar de AP mais rápido?', ['Roaming rápido (802.11r/k/v)', 'SSID oculto', 'Filtro de MAC'], 0, 'O 802.11r agiliza a nova autenticação e o 802.11k/v indicam ao aparelho para qual AP ir.'],
+      ['O que confirma o número de APs antes da compra?', ['Só o cálculo pela área', 'Um site survey com as prateleiras cheias', 'A potência máxima do AP'], 1, 'Prateleiras cheias atenuam muito mais que vazias. Só a medição no local mostra a cobertura real.']]
+};
+function renderQuiz() {
+  return `<p class="score" id="score">Acertos: 0 de ${QZ[cur].length}</p>` + QZ[cur].map(([q, ops, ok, why], i) => `<div class="qz" data-i="${i}"><div class="qq">Pergunta ${i + 1}. ${q}</div><div class="ops">${ops.map((o, j) => `<button type="button" data-j="${j}"><b>${'abc'[j]})</b> ${o}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('');
+}
+card.addEventListener('click', e => {
+  const b = e.target.closest('.ops button'); if (!b) return;
+  const box = b.closest('.qz'), [, , ok, why] = QZ[cur][+box.dataset.i], j = +b.dataset.j;
+  box.querySelectorAll('.ops button').forEach(x => { x.classList.remove('right', 'wrong'); });
+  b.classList.add(j === ok ? 'right' : 'wrong');
+  if (j === ok) { box.querySelectorAll('.ops button').forEach(x => x.disabled = true); box.dataset.ok = '1'; const n = card.querySelectorAll('.qz[data-ok]').length; document.getElementById('score').textContent = `Acertos: ${n} de ${QZ[cur].length}` + (n === QZ[cur].length ? '. Agora confira a Estratégia.' : ''); }
+  const w = box.querySelector('.why'); w.hidden = false;
+  w.innerHTML = j === ok ? `<strong class="ok">Isso mesmo.</strong> ${why}` : '<strong class="no">Ainda não.</strong> Tente outra alternativa.';
+});
+
+function renderCard() {
+  const s = SC[cur], m = s[mode];
+  const ssidChips = Object.entries(s.depois.ssids).map(([n, c]) => `<span class="ssid" style="background:${c}">${n}</span> ${s.depois.ssidNote[n] || ''}`).join('<br>');
+  if (mode === 'antes') {
+    card.innerHTML = `<h2>${cur}. ${s.tab}: ${m.title}</h2><div class="prob"><strong>O problema.</strong> ${md(m.problem)}</div>${renderQuiz()}`;
+  } else {
+    card.innerHTML = `<h2>${cur}. ${s.tab}: ${m.title}</h2><ul class="qa">${m.qa.map(([q, a]) => `<li><div class="q">${q}</div><div class="a">${a === 'SSIDS' ? ssidChips : md(a)}</div></li>`).join('')}</ul>`;
+  }
+}
+
+/* ---------------- 3D ---------------- */
+const canvas = document.getElementById('c3d'), tagsEl = document.getElementById('tags');
+let renderer = null;
+try { if (window.THREE) renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch (e) { renderer = null; }
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let scene, camera, controls, world, anims = [], tags = [];
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+function rssiColor(r) { return r >= -60 ? [30,142,62] : r >= -67 ? [139,195,74] : r >= -72 ? [242,183,5] : r >= -78 ? [232,119,46] : [192,57,43]; }
+function crosses(ax, az, bx, bz, w) {
+  const [x1, z1, x2, z2] = w, d = (bx - ax) * (z2 - z1) - (bz - az) * (x2 - x1);
+  if (Math.abs(d) < 1e-9) return false;
+  const t = ((x1 - ax) * (z2 - z1) - (z1 - az) * (x2 - x1)) / d, u = ((x1 - ax) * (bz - az) - (z1 - az) * (bx - ax)) / d;
+  return t > 0.001 && t < 0.999 && u >= 0 && u <= 1;
+}
+function rssiAt(s, aps, x, z, f) {
+  let best = -120;
+  for (const a of aps) {
+    const fy = s.floors[f].y + 1.0, ay = s.floors[a.f].y + a.h;
+    const d = Math.max(1, Math.hypot(x - a.x, z - a.z, fy - ay));
+    let loss = a.L0 + 10 * s.n * Math.log10(d) + Math.abs(f - a.f) * s.slab;
+    for (const w of s.floors[f].walls) if (crosses(a.x, a.z, x, z, w)) loss += w[4];
+    best = Math.max(best, a.p - loss);
+  }
+  return best;
+}
+function heatTexture(s, aps, f) {
+  const R = 12, w = Math.round(s.W * R), h = Math.round(s.D * R);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'), img = g.createImageData(w, h);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const col = rssiColor(rssiAt(s, aps, (i + 0.5) / R, (j + 0.5) / R, f)), k = (j * w + i) * 4;
+    img.data[k] = col[0]; img.data[k + 1] = col[1]; img.data[k + 2] = col[2]; img.data[k + 3] = 205;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.magFilter = THREE.LinearFilter; return t;
+}
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.7 }, o));
+function box(par, w, h, d, m, x, y, z) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; par.add(b); return b; }
+function tag(text, pos, color, room) { const el = document.createElement('div'); el.className = 'tag' + (room ? ' room' : ''); el.textContent = text; if (color) el.style.setProperty('--c', color); tagsEl.appendChild(el); tags.push({ el, pos }); }
+
+function device(par, type, x, y, z, color) {
+  const dark = mat('#26313d'), scr = new THREE.MeshBasicMaterial({ color });
+  if (type === 'pc') { box(par, 0.06, 0.4, 0.6, dark, x, y + 0.95, z); box(par, 0.02, 0.34, 0.54, scr, x + 0.04, y + 0.95, z); box(par, 0.6, 0.06, 0.9, mat('#b07a4a'), x - 0.2, y + 0.72, z); }
+  else if (type === 'tv') { box(par, 1.2, 0.68, 0.05, dark, x, y + 1.5, z); box(par, 1.1, 0.6, 0.02, scr, x, y + 1.5, z - 0.03); }
+  else if (type === 'laptop') { box(par, 0.9, 0.05, 0.6, mat('#b07a4a'), x, y + 0.72, z); box(par, 0.42, 0.02, 0.3, dark, x, y + 0.76, z); const l = box(par, 0.42, 0.28, 0.02, scr, x, y + 0.9, z - 0.16); l.rotation.x = -0.25; }
+  else { const p = box(par, 0.16, 0.3, 0.03, dark, x, y + 1.15, z); p.rotation.x = -0.4; const q = box(par, 0.13, 0.25, 0.005, scr, x, y + 1.15, z + 0.02); q.rotation.x = -0.4; }
+  return V(x, y + (type === 'tv' ? 1.5 : type === 'phone' ? 1.15 : 0.95), z);
+}
+function apMesh(par, a, y, color) {
+  const g = new THREE.Group(); par.add(g); g.position.set(a.x, y + a.h, a.z);
+  if (a.kind === 'router') { box(g, 0.6, 0.12, 0.4, mat('#26313d'), 0, 0, 0); [-0.2, 0, 0.2].forEach(dx => box(g, 0.03, 0.45, 0.03, mat('#26313d'), dx, 0.25, -0.18)); }
+  else if (a.kind === 'mesh') { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.5, 24), mat('#f4f6f8')); c.position.y = 0.05; c.castShadow = true; g.add(c); }
+  else { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.08, 32), mat('#f4f6f8')); g.add(c); const r = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.02, 8, 32), new THREE.MeshBasicMaterial({ color })); r.rotation.x = Math.PI / 2; r.position.y = -0.05; g.add(r); }
+  for (let i = 0; i < 3; i++) {
+    const w = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 14), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.2, wireframe: true, depthWrite: false }));
+    g.add(w); anims.push({ wave: w, t: i / 3, max: a.kind === 'ap' && a.p < 20 ? 2.6 : 3.4 });
+  }
+  return g.position.clone();
+}
+function link(par, a, b, color, i) {
+  const mid = a.clone().lerp(b, 0.5); mid.y += 0.6;
+  const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(24)), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.55 }));
+  par.add(line);
+  const p = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color })); par.add(p);
+  anims.push({ pkt: p, curve, t: (i * 0.137) % 1, speed: 0.45 });
+}
+
+function build() {
+  if (!renderer) return;
+  while (tagsEl.firstChild) tagsEl.removeChild(tagsEl.firstChild);
+  tags = []; anims = [];
+  if (world) scene.remove(world);
+  world = new THREE.Group(); scene.add(world);
+  const s = SC[cur], m = s[mode];
+  world.position.set(-s.W / 2, 0, -s.D / 2);
+  s.floors.forEach((fl, fi) => {
+    box(world, s.W + 0.3, 0.15, s.D + 0.3, mat(fi ? '#c9ced4' : '#d9dde2'), s.W / 2, fl.y - 0.08, s.D / 2);
+    const hm = new THREE.Mesh(new THREE.PlaneGeometry(s.W, s.D), new THREE.MeshBasicMaterial({ map: heatTexture(s, m.aps, fi), transparent: true, depthWrite: false }));
+    hm.rotation.x = -Math.PI / 2; hm.position.set(s.W / 2, fl.y + 0.01, s.D / 2); world.add(hm);
+    fl.walls.forEach(w => {
+      const [x1, z1, x2, z2, loss, kind] = w, len = Math.hypot(x2 - x1, z2 - z1), lead = kind === 1, rack = kind === 2;
+      const back = (z1 === 0 && z2 === 0) || (x1 === 0 && x2 === 0);
+      const h = rack ? 1.5 : s.floors.length > 1 ? (back && fi === 0 ? 2.4 : 1.0) : (back ? 2.6 : 1.1);
+      const b = box(world, len, h, rack ? 0.9 : lead ? 0.22 : 0.14, mat(rack ? '#7d8fa3' : lead ? '#5b6770' : loss <= 5 ? '#eef1f4' : '#e6dccb', { transparent: !back && !rack, opacity: back || rack ? 1 : 0.92, metalness: rack ? 0.4 : 0 }), (x1 + x2) / 2, fl.y + h / 2, (z1 + z2) / 2);
+      b.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
+    });
+    fl.rooms.forEach(([n, x, z]) => tag(n, V(x - s.W / 2, fl.y + 0.1, z - s.D / 2), null, true));
+    if (fl.name) tag(fl.name, V(-s.W / 2 - 0.4, fl.y + 0.2, s.D / 2 - 0.2), '#12263f');
+  });
+  if (s.floors.length > 1) tag('Laje de concreto: cerca de −20 dB', V(s.W / 2 + 0.6, 2.4, -s.D / 2 + 0.5), '#5b6770');
+  const ssidColor = Object.values(m.ssids);
+  const apPos = m.aps.map((a, i) => { const p = apMesh(world, a, s.floors[a.f].y, a.col || ssidColor[i % ssidColor.length]); tag(a.label, V(p.x - s.W / 2, p.y + 0.9, p.z - s.D / 2), mode === 'antes' ? '#c0392b' : '#12263f'); return p; });
+  const nearest = (x, z, f) => { let bi = 0, bd = 1e9; m.aps.forEach((a, i) => { const d = Math.hypot(x - a.x, z - a.z) + Math.abs(f - a.f) * 6; if (d < bd) { bd = d; bi = i; } }); return bi; };
+  let k = 0;
+  if (m.dev) m.dev.forEach(([t, x, z, f, ss, lab]) => {
+    const c = m.ssids[ss], p = device(world, t, x, s.floors[f].y, z, c);
+    link(world, apPos[nearest(x, z, f)], p, c, k++);
+    if (lab) tag(lab, V(x - s.W / 2, s.floors[f].y + 1.8, z - s.D / 2), c);
+  });
+  if (m.grid) {
+    for (let r = 0; r < 4; r++) for (let i = 0; i < 10; i++) {
+      const x = 0.7 + i * 0.95, z = 1.1 + r * 1.35, ss = Array.isArray(m.grid) ? m.grid[x < s.W / 2 ? 0 : 1] : m.grid;
+      const c = m.ssids[ss], p = device(world, 'laptop', x, 0, z, c);
+      const ai = Array.isArray(m.grid) ? (x < s.W / 2 ? 0 : 1) : 0;
+      if ((r * 10 + i) % 2 === 0 || mode === 'antes') link(world, apPos[ai], p, c, k++);
+    }
+    tag('40 notebooks em videoconferência', V(0, 1.6, s.D / 2 + 0.2), mode === 'antes' ? '#c0392b' : '#12263f');
+  }
+  if (s.neighbors) s.neighbors.forEach(([x, z], i) => {
+    const d = new THREE.Mesh(new THREE.SphereGeometry(1.0, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#c0392b', transparent: true, opacity: mode === 'antes' ? 0.3 : 0.12, depthWrite: false }));
+    d.position.set(x, 0, z); world.add(d); anims.push({ pulse: d, ph: i });
+    if (i === 2) tag('Redes vizinhas', V(x - s.W / 2, 1.9, z - s.D / 2), '#c0392b');
+  });
+  if (m.backhaul) {
+    const a = apPos[0].clone(), b = apPos[1].clone();
+    const pts = [a, b], ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: '#8e5bd8', dashSize: 0.25, gapSize: 0.15 }));
+    ln.computeLineDistances(); world.add(ln);
+    for (let i = 0; i < 3; i++) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshBasicMaterial({ color: '#8e5bd8' })); world.add(p); anims.push({ pkt: p, curve: new THREE.LineCurve3(a, b), t: i / 3, speed: 0.35 }); }
+    tag('Backhaul sem fio entre os nós', a.clone().lerp(b, 0.5).add(V(-s.W / 2 + 1.6, 0, -s.D / 2)), '#8e5bd8');
+  }
+  if (m.cable) {
+    const pts = m.cable.map(([x, z]) => V(x, 0.08, z));
+    const c = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0);
+    const t = new THREE.Mesh(new THREE.TubeGeometry(c, 40, 0.05, 8, false), new THREE.MeshBasicMaterial({ color: '#2b6cb0' })); world.add(t);
+    box(world, 0.5, 0.12, 0.35, mat('#f4f6f8'), 0.8, 1.0, 8.3);
+    tag('Cabo da garagem até o centro', V(0.8 - s.W / 2, 0.6, 6.4 - s.D / 2), '#2b6cb0');
+  }
+  fit();
+}
+
+function fit() {
+  const s = SC[cur], w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  const top = s.floors[s.floors.length - 1].y;
+  controls.target.set(0, top / 2 + 0.3, 0.3);
+  const span = Math.max(s.W + (s.neighbors ? 4.5 : 2.5), (s.D + top * 1.2) * camera.aspect);
+  const d = (span / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / camera.aspect * 1.22;
+  camera.position.copy(controls.target).add(V(0.12, 0.85, 1).normalize().multiplyScalar(Math.max(d, 10)));
+  controls.update();
+}
+
+if (renderer) {
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.shadowMap.enabled = true;
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(34, 2, 0.1, 300);
+  controls = new THREE.OrbitControls(camera, canvas);
+  controls.enableDamping = true; controls.enablePan = false; controls.maxPolarAngle = 1.35; controls.minDistance = 6; controls.maxDistance = 60;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 0.75));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(-6, 14, 9); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14 }); scene.add(sun);
+  new ResizeObserver(() => fit()).observe(canvas);
+  const v = new THREE.Vector3(); let last = performance.now(), time = 0;
+  const frame = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; if (!reduce) time += dt;
+    controls.update();
+    anims.forEach(a => {
+      if (a.wave) { const t = (a.t + time * 0.3) % 1; a.wave.scale.setScalar(0.3 + t * a.max); a.wave.material.opacity = 0.35 * (1 - t); }
+      else if (a.pkt) { if (!reduce) a.t = (a.t + dt * a.speed) % 1; a.pkt.position.copy(a.curve.getPoint(a.t)); }
+      else if (a.pulse) a.pulse.scale.setScalar(1 + 0.08 * Math.sin(time * 2 + a.ph));
+    });
+    renderer.render(scene, camera);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    tags.forEach(({ el, pos }) => { v.copy(pos).project(camera); el.style.transform = `translate(${(v.x * 0.5 + 0.5) * w}px,${(-v.y * 0.5 + 0.5) * h}px) translate(-50%,${el.classList.contains('room') ? '-50%' : '-100%'})`; el.style.display = v.z < 1 ? '' : 'none'; });
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+} else {
+  canvas.replaceWith(Object.assign(document.createElement('div'), { className: 'fallback', textContent: 'Seu navegador não exibiu a cena 3D. As respostas continuam no quadro ao lado.' }));
+}
+
+function go(k, m) {
+  if (k) cur = k; if (m) mode = m;
+  tabsEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.k === cur)));
+  seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === mode)));
+  renderCard(); build();
+  try { history.replaceState(null, '', '#' + cur.toLowerCase() + '-' + mode); } catch (e) {}
+}
+tabsEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.k); });
+seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(null, b.dataset.m); });
+const hm = /^#([a-e])-(antes|depois)$/.exec(location.hash);
+go(hm ? hm[1].toUpperCase() : 'A', hm ? hm[2] : 'depois');
+window.__go = go;
+
+}
+</script>
+</body>
+</html>

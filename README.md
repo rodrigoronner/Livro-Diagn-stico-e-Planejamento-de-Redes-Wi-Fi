@@ -12,7 +12,7 @@ O arquivo `campo-wifi.html` é uma aplicação web completa e autossuficiente. N
 Abrir campo-wifi.html diretamente no navegador
 ```
 
-A interface é organizada em **dez abas**, acessíveis pelo menu superior, com rolagem horizontal.
+A interface é organizada em **dez abas**, acessíveis pelo menu superior, com rolagem horizontal. O último item do menu abre a página **Cenários 3D** (`estrategia.html`).
 
 ---
 
@@ -190,6 +190,17 @@ Cada simulador tem um quadro de **leitura ao vivo** que descreve, em linguagem s
 
 O card **SNR e MCS Estimado** (Calculadoras) ganhou o botão *Ver esta SNR na constelação QAM*, que abre esta aba com a SNR calculada já aplicada.
 
+### ◍ Cenários 3D (Atividade: qual é a estratégia?)
+
+Página separada, `estrategia.html`, aberta pelo último item do menu. É uma atividade de planejamento por tipo de ambiente (Cap. 6) com cinco cenários em 3D: **A** clínica odontológica, **B** sobrado com home office, **C** sala de treinamento, **D** cafeteria com varanda e **E** galpão de distribuição.
+
+Cada cenário tem dois modos:
+
+- **Antes:** a situação inicial, com o problema descrito e um quiz de 5 questões com explicação e contador de acertos.
+- **Estratégia:** a resposta, com o critério que manda, quantos APs, quais SSIDs e onde instalar.
+
+A cena mostra os APs com ondas animadas, os aparelhos ligados ao AP na cor da sua rede (SSID) e um mapa de calor do RSSI pintado no piso, estimado pelo modelo Log-Distance com perdas por parede, laje e prateleiras. A câmera é orbital (arraste para girar). A página usa Three.js (r128) do cdnjs; sem suporte a 3D, o quadro de respostas continua disponível. Cada cenário tem endereço próprio, como `estrategia.html#b-antes` ou `estrategia.html#e-depois`.
+
 ---
 
 ## Precisão dos cálculos
@@ -216,6 +227,7 @@ As abas com canvas (Site Survey, Posição do AP e Modulações) são inicializa
 
 ```
 campo-wifi.html      Aplicação completa em arquivo único (~180 KB)
+estrategia.html      Cenários 3D: atividade "Qual é a estratégia?"
 README.md            Este arquivo
 ```
 
