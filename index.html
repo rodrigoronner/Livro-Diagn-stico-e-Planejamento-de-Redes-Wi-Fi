@@ -47,6 +47,7 @@ header .sub{font-size:.72rem;color:var(--muted);font-weight:400;margin-top:.15re
 .tab-nav::-webkit-scrollbar{display:none}
 .tab-btn{flex-shrink:0;display:flex;align-items:center;gap:.5rem;padding:.75rem 1.2rem;font-family:var(--sans);font-size:.78rem;font-weight:600;color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:all .2s;white-space:nowrap;letter-spacing:.03em}
 .tab-btn:hover{color:var(--text)}
+a.tab-btn{text-decoration:none}
 .tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
 .tab-btn .icon{font-size:1rem}
 /* MAIN */
@@ -424,6 +425,7 @@ select option{background:var(--surf2)}
   <button class="tab-btn" onclick="showTab('check')"><span class="icon">☑</span><span data-pt="Checklists">Checklists</span></button>
   <button class="tab-btn" onclick="showTab('notes')"><span class="icon">⊞</span><span data-pt="Notas de Campo">Field Notes</span></button>
   <button class="tab-btn" onclick="showTab('mod')"><span class="icon">◬</span><span data-pt="Modulações">Modulations</span></button>
+  <a class="tab-btn" href="estrategia.html" title="Atividade 3D: qual é a estratégia?"><span class="icon">◍</span><span data-pt="Cenários 3D">3D Scenarios</span></a>
 </nav>
 
 <main>
